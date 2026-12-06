@@ -1,0 +1,130 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>Displays the death screen and restarts the run from Stage 1.</summary>
+public sealed class PlayerDeathUI : MonoBehaviour
+{
+    [Header("Death screen timing")]
+    [Min(0f)] public float fadeDuration = 2f;
+    [Min(0f)] public float replayPromptDelay = 1f;
+    [Range(0f, 1f)] public float finalFadeAlpha = 1f;
+    [Header("Text appearance")]
+    public Color deathTextColor = new Color(1f, 0.08f, 0.08f, 1f);
+    [Min(1f)] public float deathTextSize = 48f;
+    [Min(1f)] public float replayTextSize = 26f;
+
+    private GameObject overlay;
+    private Image fadeImage;
+    private TMP_Text deathText;
+    private TMP_Text replayText;
+    private bool sequenceStarted;
+    private bool replayAvailable;
+
+    private void Awake()
+    {
+        BuildOverlay();
+    }
+
+    public void ShowDeathSequence()
+    {
+        if (sequenceStarted)
+            return;
+
+        sequenceStarted = true;
+        overlay.SetActive(true);
+        StartCoroutine(PlaySequence());
+    }
+
+    private void Update()
+    {
+        if (replayAvailable && Input.GetKeyDown(KeyCode.Space))
+        {
+            replayAvailable = false;
+            Time.timeScale = 1f;
+            StageRunState.ClearRifle();
+            SceneManager.LoadScene("Stage_1");
+        }
+    }
+
+    private IEnumerator PlaySequence()
+    {
+        float duration = Mathf.Max(0f, fadeDuration);
+        if (duration <= 0f)
+        {
+            fadeImage.color = new Color(0f, 0f, 0f, finalFadeAlpha);
+        }
+        else
+        {
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float alpha = Mathf.Lerp(0f, finalFadeAlpha, Mathf.Clamp01(elapsed / duration));
+                fadeImage.color = new Color(0f, 0f, 0f, alpha);
+                yield return null;
+            }
+        }
+
+        deathText.gameObject.SetActive(true);
+        yield return new WaitForSecondsRealtime(Mathf.Max(0f, replayPromptDelay));
+        replayText.gameObject.SetActive(true);
+        replayAvailable = true;
+    }
+
+    private void BuildOverlay()
+    {
+        overlay = new GameObject("PlayerDeathOverlay", typeof(RectTransform));
+        overlay.transform.SetParent(transform, false);
+
+        RectTransform overlayRect = (RectTransform)overlay.transform;
+        overlayRect.anchorMin = Vector2.zero;
+        overlayRect.anchorMax = Vector2.one;
+        overlayRect.offsetMin = Vector2.zero;
+        overlayRect.offsetMax = Vector2.zero;
+
+        GameObject fadeObject = new GameObject("Fade", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        fadeObject.transform.SetParent(overlay.transform, false);
+        RectTransform fadeRect = (RectTransform)fadeObject.transform;
+        fadeRect.anchorMin = Vector2.zero;
+        fadeRect.anchorMax = Vector2.one;
+        fadeRect.offsetMin = Vector2.zero;
+        fadeRect.offsetMax = Vector2.zero;
+        fadeImage = fadeObject.GetComponent<Image>();
+        fadeImage.color = new Color(0f, 0f, 0f, 0f);
+        fadeImage.raycastTarget = true;
+
+        deathText = CreateText("DeathText", "You Are Dead...!", deathTextSize,
+            new Vector2(0.5f, 0.5f), new Vector2(0f, 45f), deathTextColor);
+        replayText = CreateText("ReplayText", "Press Space to Replay", replayTextSize,
+            new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), Color.white);
+        deathText.transform.SetAsLastSibling();
+        replayText.transform.SetAsLastSibling();
+        deathText.gameObject.SetActive(false);
+        replayText.gameObject.SetActive(false);
+        overlay.SetActive(false);
+    }
+
+    private TMP_Text CreateText(string objectName, string message, float size, Vector2 anchor, Vector2 position, Color color)
+    {
+        GameObject textObject = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        textObject.transform.SetParent(overlay.transform, false);
+        RectTransform rect = (RectTransform)textObject.transform;
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(900f, size * 1.8f);
+
+        TMP_Text text = textObject.GetComponent<TextMeshProUGUI>();
+        text.text = message;
+        text.font = TMP_Settings.defaultFontAsset;
+        text.fontSize = size;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = color;
+        text.raycastTarget = false;
+        return text;
+    }
+}
