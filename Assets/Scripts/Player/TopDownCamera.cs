@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 탑다운 카메라
+/// <summary>플레이어를 설정된 오프셋과 부드러운 보간으로 따라가는 탑다운 카메라입니다.</summary>
 public class TopDownCamera : MonoBehaviour
 {
     [Header("추격 대상")]

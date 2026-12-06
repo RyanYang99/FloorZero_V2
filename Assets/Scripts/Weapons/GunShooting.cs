@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 총 발사
+/// <summary>발사 입력, 조준 방향, 탄약 소모, 히트스캔 피해와 무기 이펙트를 처리합니다.</summary>
 public class GunShooting : MonoBehaviour
 {
     [Header("총 설정")]
@@ -89,14 +89,15 @@ public class GunShooting : MonoBehaviour
         //    return;
         //}
 
-        // RifleAnimController's Shoot state has no motion clip. Re-triggering it
-        // for every 0.1 s burst shot interrupts the rifle locomotion pose.
+        // AI활용코드: 라이플 연사 때 매 발사마다 Shoot 전이를 재호출해 걷기 모션이 끊기는 문제를 해결했습니다.
         if (animator != null && (weaponEquip == null || !weaponEquip.IsRifleEquipped))
             animator.SetTrigger("Shoot");
 
         // 발사음
         PlayShootSound();
 
+        // AI활용코드: 조준 회전과 발사 레이가 서로 달라 연사 중 플레이어가 옆으로 튀는 문제를 해결했습니다.
+        // PlayerMovement와 같은 마우스 조준 방향 함수를 사용해 캐릭터와 총알 방향을 일치시킵니다.
         // 마우스 위치를 기준으로 발사 방향 계산
         if (fpsCam == null) return;
         Vector3 shootDirection;
@@ -140,6 +141,7 @@ public class GunShooting : MonoBehaviour
         return weaponEquip != null ? weaponEquip.EquippedGunTransform : null;
     }
 
+    /// <summary>현재 장착 무기의 렌더러 경계를 이용해 총구 이펙트와 탄피가 나올 위치를 계산합니다.</summary>
     private Vector3 GetMuzzlePosition(Vector3 shotDirection)
     {
         Transform weapon = GetWeaponTransform();

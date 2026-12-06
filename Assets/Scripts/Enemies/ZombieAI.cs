@@ -3,7 +3,7 @@ using UnityEngine.AI;
 using System.Collections;
 using UnityEngine.UI;
 
-// 좀비 AI
+/// <summary>NavMesh 추적·공격, 체력과 피격/사망 애니메이션, 사운드 및 탄약 드롭을 관리합니다.</summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public class ZombieAI : MonoBehaviour
 {
@@ -19,6 +19,8 @@ public class ZombieAI : MonoBehaviour
     public float attackCooldown = 2f;
     public float attackDamage = 20f;
 
+    // AI활용코드: Stage 2의 다수 좀비가 매 프레임 목적지를 다시 계산하던 부담을 줄였습니다.
+    // 일정 간격으로만 의사결정하고, 플레이어 위치가 충분히 달라졌을 때 NavMesh 경로를 갱신합니다.
     [Header("AI 성능")]
     [Min(0.05f)] public float decisionInterval = 0.15f;
     [Min(0.05f)] public float destinationUpdateDistance = 0.5f;
@@ -120,10 +122,11 @@ public class ZombieAI : MonoBehaviour
 
         if (!playerHealthLookupAttempted && player != null)
         {
-            playerHealth = player.GetComponent<PlayerHealth>(); // one retry if player reference was assigned late
+            playerHealth = player.GetComponent<PlayerHealth>();
             playerHealthLookupAttempted = true;
         }
 
+        // AI활용코드: 피격 모션 중 좀비가 플레이어를 향해 미끄러지듯 추적하던 현상을 막았습니다.
         // 피격 전환 시작부터 피격 애니메이션이 끝날 때까지 NavMesh 이동을 멈춥니다.
         // 현재 상태뿐 아니라 다음 상태도 확인해 전환 블렌드 중 이동이 새지 않게 합니다.
         if (isHitStunned)
@@ -214,7 +217,7 @@ public class ZombieAI : MonoBehaviour
         }
     }
 
-    // 공격 시퀀스 코루틴
+    /// <summary>공격 모션·사운드 후 플레이어에게 피해를 적용합니다.</summary>
     private IEnumerator AttackSequence()
     {
         isAttacking = true;
@@ -235,7 +238,7 @@ public class ZombieAI : MonoBehaviour
         isAttacking = false;
     }
 
-    // 플레이어에게 데미지 받기
+    /// <summary>좀비가 피해를 받고 체력바·피격 모션을 갱신하거나 사망 처리합니다.</summary>
     public void TakeDamage(float damage)
     {
         if (isDead) return;
@@ -332,6 +335,7 @@ public class ZombieAI : MonoBehaviour
 
         if (agent != null) agent.enabled = false;
 
+        // AI활용코드: Female 좀비의 RedDot이 모델 하위에 있어 기존 직계 자식 검색으로 남던 문제를 해결합니다.
         // Female zombie prefab nests its marker under the model hierarchy, unlike
         // the original zombie's direct child. Search the full hierarchy so both work.
         Transform[] descendants = GetComponentsInChildren<Transform>(true);

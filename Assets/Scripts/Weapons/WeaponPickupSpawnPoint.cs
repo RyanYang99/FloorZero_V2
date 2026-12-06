@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Floating AR pickup attached to a scene SpawnPoint transform.</summary>
+/// <summary>씬의 무기 스폰 지점에서 AR 모델을 띄우고 회전시키며, 근접 하이라이트와 E 획득을 처리합니다.</summary>
 public class WeaponPickupSpawnPoint : MonoBehaviour
 {
     [Header("Weapon prefab in Resources")]
@@ -36,6 +36,7 @@ public class WeaponPickupSpawnPoint : MonoBehaviour
     private bool pickedUp;
     private Vector3 visualBasePosition;
 
+    /// <summary>하이라이트 해제 시 복원할 Renderer 재질 색상 정보를 보관합니다.</summary>
     private struct RendererMaterialState
     {
         public Renderer renderer;
@@ -102,6 +103,7 @@ public class WeaponPickupSpawnPoint : MonoBehaviour
             PickUp();
     }
 
+    /// <summary>무기 프리팹을 장착하고 애니메이터, 탄약 UI, 모델 오프셋을 라이플 상태로 전환합니다.</summary>
     private void PickUp()
     {
         if (weaponEquip == null || !weaponEquip.EquipPickupWeapon(weaponPrefab, fireInterval))
@@ -115,6 +117,8 @@ public class WeaponPickupSpawnPoint : MonoBehaviour
             prompt.gameObject.SetActive(false);
         SetHighlighted(false);
 
+        // AI활용코드: 라이플을 획득해도 권총 애니메이션/자세가 남던 문제를 해결했습니다.
+        // 전용 Rifle Animator Controller와 이동 상태를 적용하고, 오른손 소켓 오프셋을 다시 반영합니다.
         if (playerMovement != null)
             playerMovement.SetRifleEquipped(true);
 

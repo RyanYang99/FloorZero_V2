@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Displays the death or stage-completion screen and handles replay.</summary>
+/// <summary>화면을 어둡게 전환하고 사망/스테이지 완료 메시지를 표시한 뒤 Space 재시작을 처리합니다.</summary>
 public sealed class PlayerDeathUI : MonoBehaviour
 {
     [Header("Death screen timing")]
@@ -58,6 +58,8 @@ public sealed class PlayerDeathUI : MonoBehaviour
         StartCoroutine(PlaySequence());
     }
 
+    // AI활용코드: 사망 및 스테이지 완료 이후 씬마다 다른 재시작 목표를 사용하도록 수정했습니다.
+    // 사망은 Stage 1에서 다시 시작하고, 완료 화면의 Space 입력은 지정한 재시작 씬을 열립니다.
     private void Update()
     {
         if (replayAvailable && Input.GetKeyDown(KeyCode.Space))
@@ -69,6 +71,7 @@ public sealed class PlayerDeathUI : MonoBehaviour
         }
     }
 
+    /// <summary>비활성 시간 기준 페이드, 제목 표시, 재시작 안내 순서로 화면 연출을 재생합니다.</summary>
     private IEnumerator PlaySequence()
     {
         float duration = Mathf.Max(0f, fadeDuration);

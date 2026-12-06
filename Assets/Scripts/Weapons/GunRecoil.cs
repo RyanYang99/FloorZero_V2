@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 반동 처리 구현
+/// <summary>발사 입력에 반동 회전을 적용하고 시간이 지나면 총의 기본 자세로 복구합니다.</summary>
 public class GunRecoil : MonoBehaviour
 {
     [Header("반동 설정")]

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 크로스헤어 감지
+/// <summary>화면 커서 방향으로 레이를 쏴 좀비 조준 여부와 크로스헤어 색상을 갱신합니다.</summary>
 public class CrosshairDetector : MonoBehaviour
 {
     [Header("크로스헤어 UI")]
@@ -78,7 +78,7 @@ public class CrosshairDetector : MonoBehaviour
         }
     }
 
-    // 좀비 조준 여부 
+    /// <summary>현재 크로스헤어 레이가 좀비 레이어를 맞췄는지 반환합니다.</summary>
     public bool IsAimingAtZombie()
     {
         return isAimingAtZombie;

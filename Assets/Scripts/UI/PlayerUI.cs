@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// 플레이어 UI 관리 (체력, 탄약, 재장전)
+/// <summary>플레이어 체력·탄약 UI를 갱신하고 권총/라이플 탄약, 사격 소모와 재장전을 관리합니다.</summary>
 public class PlayerUI : MonoBehaviour
 {
     [Header("UI 참조")]
@@ -23,6 +23,8 @@ public class PlayerUI : MonoBehaviour
     private int currentMagazineAmmo;
     private int reserveAmmo;
     private int activeMagazineCapacity;
+    // AI활용코드: 무기 전환 뒤 권총·라이플의 탄약이 서로 섞이거나 무한대로 표시되던 문제를 해결했습니다.
+    // 무기별 탄창/예비 탄약을 별도로 저장해 실제 잔탄 수를 UI에 표시합니다.
     private int pistolMagazineAmmo;
     private int pistolReserveAmmo;
     private int rifleMagazineAmmo;
@@ -59,6 +61,7 @@ public class PlayerUI : MonoBehaviour
         }
     }
 
+    /// <summary>현재 씬에서 Player 태그를 기준으로 체력 컴포넌트를 찾아 연결합니다.</summary>
     private void ResolvePlayerHealth()
     {
         GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
@@ -66,7 +69,7 @@ public class PlayerUI : MonoBehaviour
             playerHealth = playerObject.GetComponent<PlayerHealth>();
     }
 
-    // 체력 UI 업데이트
+    /// <summary>PlayerHealth의 현재 체력을 읽어 체력바 길이와 색상을 갱신합니다.</summary>
     void UpdateHealthUI()
     {
         if (healthFill == null || playerHealth == null) return;
@@ -77,7 +80,7 @@ public class PlayerUI : MonoBehaviour
         healthFill.color = healthPercent <= lowHealthThreshold ? lowHealthColor : highHealthColor;
     }
 
-    // 탄약 UI 업데이트
+    /// <summary>현재 탄창과 예비 탄약 수를 숫자로 표시합니다.</summary>
     void UpdateAmmoUI()
     {
         if (ammoText == null) return;
@@ -109,6 +112,7 @@ public class PlayerUI : MonoBehaviour
         }
     }
 
+    /// <summary>라이플 탄약 프로필을 생성하거나 보존하고 현재 탄약 UI를 라이플 값으로 전환합니다.</summary>
     public void EquipRifle(int magazineSize, int startingReserveAmmo)
     {
         StoreActiveAmmo();
@@ -130,6 +134,7 @@ public class PlayerUI : MonoBehaviour
         UpdateAmmoUI();
     }
 
+    /// <summary>씬 이동 전에 현재 무기 종류와 탄약 수를 저장할 수 있도록 반환합니다.</summary>
     public void CaptureCurrentAmmo(out bool isRifle, out int magazineAmmo, out int currentReserveAmmo)
     {
         StoreActiveAmmo();
@@ -193,6 +198,7 @@ public class PlayerUI : MonoBehaviour
     }
 
     // 재장전 코루틴
+    /// <summary>재장전 시간 동안 입력을 막고 예비 탄약을 탄창으로 옮깁니다.</summary>
     private System.Collections.IEnumerator Reload()
     {
         isReloading = true;

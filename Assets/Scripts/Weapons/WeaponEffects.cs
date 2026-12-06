@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-/// <summary>Owns reusable visual and physics effects produced by weapon fire.</summary>
+/// <summary>총구 섬광, 탄피 물리, 피격 파티클을 만들고 재사용 풀로 관리합니다.</summary>
 public sealed class WeaponEffects : MonoBehaviour
 {
     [Header("Hit effect")]
@@ -38,6 +38,8 @@ public sealed class WeaponEffects : MonoBehaviour
     {
         if (flashObject == null) CreateReusableFlash();
         flashObject.transform.SetPositionAndRotation(position, Quaternion.LookRotation(direction));
+        // AI활용코드: 재연사 중 파티클 Duration을 바꾸면 발생하던 Unity 오류를 해결했습니다.
+        // 재생 중인 파티클을 StopEmittingAndClear로 정리한 뒤 같은 시스템을 다시 재생합니다.
         flashParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         flashParticles.Play();
         flashLight.enabled = true;
@@ -90,6 +92,8 @@ public sealed class WeaponEffects : MonoBehaviour
         eject.Normalize();
         Vector3 weaponPosition = weapon != null ? weapon.position : player.position + Vector3.up * 1.2f;
         Vector3 position = weaponPosition + player.right * 0.18f + Vector3.up * 0.08f;
+        // AI활용코드: 탄피가 너무 작거나 바닥을 통과해 보이지 않는 문제를 보완했습니다.
+        // 인스펙터 크기 배율, 중력·충돌체·연속 충돌을 설정하고 수명이 끝난 탄피는 풀에 반환합니다.
         GameObject casing = availableShells.Count > 0 ? availableShells.Pop() : Instantiate(shellPrefab);
         casing.transform.SetParent(null);
         casing.transform.SetPositionAndRotation(position, Random.rotation);
@@ -108,6 +112,7 @@ public sealed class WeaponEffects : MonoBehaviour
         StartCoroutine(ReturnShellAfterDelay(casing, casingLifetime));
     }
 
+    /// <summary>탄피를 일정 시간 보여준 뒤 물리 상태를 정리해 재사용 풀에 반환합니다.</summary>
     private IEnumerator ReturnShellAfterDelay(GameObject casing, float delay)
     {
         yield return new WaitForSeconds(delay);
@@ -119,6 +124,7 @@ public sealed class WeaponEffects : MonoBehaviour
         availableShells.Push(casing);
     }
 
+    /// <summary>피격 지점에 혈흔 및 표면 충돌 이펙트를 재생합니다.</summary>
     public void PlayHitEffects(Vector3 point, Vector3 normal, bool createBlood)
     {
         if (createBlood) CreateBlood(point, normal);
@@ -131,6 +137,7 @@ public sealed class WeaponEffects : MonoBehaviour
 
     private void CreateBlood(Vector3 position, Vector3 surfaceNormal)
     {
+        // AI활용코드: 좀비 피격을 눈으로 확인할 수 있도록 혈흔 파티클을 생성하고 재사용했습니다.
         GameObject blood = availableBloodEffects.Count > 0 ? availableBloodEffects.Pop() : CreateBloodEffect();
         Vector3 normal = surfaceNormal.sqrMagnitude > 0.001f ? surfaceNormal.normalized : -transform.forward;
         blood.transform.SetPositionAndRotation(position + normal * 0.008f, Quaternion.LookRotation(normal));

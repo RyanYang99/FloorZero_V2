@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-// 플레이어 체력 관리  
+/// <summary>플레이어의 체력, 피격 무적 시간, 사망 애니메이션과 사망 UI 호출을 관리합니다.</summary>
 [RequireComponent(typeof(Animator))]
 public class PlayerHealth : MonoBehaviour
 {
@@ -81,7 +81,7 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(HitCooldown());
     }
 
-    // 플레이어 사망 처리
+    /// <summary>사망 파라미터를 설정하고 Die 자세를 고정한 뒤 입력과 사망 UI를 전환합니다.</summary>
     private void Die()
     {
         if (isDead) return;
@@ -96,6 +96,9 @@ public class PlayerHealth : MonoBehaviour
             animator.ResetTrigger("Shoot");
             animator.enabled = true;
 
+            // AI활용코드: 체력이 0인데 사망 모션이 재생되지 않는 문제를 해결했습니다.
+            // Any State의 이동 전이가 남은 MoveState 값을 보고 Die를 덮지 않게 값을 초기화하고,
+            // Die 상태를 직접 시작한 뒤 누운 자세의 normalizedTime에서 Animator를 멈춥니다.
             // Any State에는 MoveState=0~4 조건으로 Pistol Aim/이동 상태에
             // 들어가는 전이들이 있습니다. 마지막 이동 파라미터가 남아 있으면
             // Die 직후 해당 전이가 다시 발동해 사망 애니메이션을 덮어씁니다.

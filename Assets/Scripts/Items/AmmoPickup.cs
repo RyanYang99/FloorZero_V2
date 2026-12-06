@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Floating ammo pickup dropped when a zombie dies.</summary>
+/// <summary>좀비 사망 시 생성되는 탄약 모델의 호버·하이라이트·회수를 처리합니다.</summary>
 public class AmmoPickup : MonoBehaviour
 {
     [Header("Ammo model in Resources")]
@@ -26,6 +26,7 @@ public class AmmoPickup : MonoBehaviour
     private RendererMaterialState[] rendererStates;
     private bool isHighlighted;
 
+    /// <summary>하이라이트 해제 시 복원할 Renderer 재질 색상 정보를 보관합니다.</summary>
     private struct RendererMaterialState
     {
         public Renderer renderer;
@@ -72,6 +73,8 @@ public class AmmoPickup : MonoBehaviour
         hoverPhase = Random.Range(0f, Mathf.PI * 2f);
     }
 
+    // AI활용코드: 떨어진 탄약이 작거나 어두워 식별하기 어려웠던 문제를 보완했습니다.
+    // 표시 모델 스케일과 노란 하이라이트를 적용하고, 가까이 다가가면 현재 무기 탄창 크기만큼 예비 탄약에 더합니다.
     private void Update()
     {
         if (ammoVisual != null)

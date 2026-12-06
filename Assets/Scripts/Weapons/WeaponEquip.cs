@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-// 무기 장착 스크립트
+/// <summary>오른손 GunSocket에 무기를 장착하고 인스펙터 오프셋, 라이플 상태와 탄약 복원을 관리합니다.</summary>
 public class WeaponEquip : MonoBehaviour
 {
     [Header("장착할 총 오브젝트 (프리팹)")]
@@ -65,6 +65,7 @@ public class WeaponEquip : MonoBehaviour
             StartCoroutine(RestoreCarriedRifle());
     }
 
+    /// <summary>Stage 1에서 저장한 라이플과 탄약을 Stage 2 플레이어에게 복원합니다.</summary>
     private IEnumerator RestoreCarriedRifle()
     {
         // PlayerUI와 PlayerMovement의 Start 초기화가 끝난 뒤 무기 상태를 복원합니다.
@@ -101,11 +102,14 @@ public class WeaponEquip : MonoBehaviour
         StageRunState.ClearRifle();
     }
 
+    // AI활용코드: 애니메이션 또는 Animator Controller 교체 뒤 모델 Transform이 덮여 인스펙터 오프셋이 안 보이던 문제를 방지했습니다.
+    // 매 프레임 마지막 단계에서 GunSocket과 라이플 모델별 Transform을 다시 적용합니다.
     private void LateUpdate()
     {
         ApplyCurrentOffsets();
     }
 
+    /// <summary>현재 무기 종류에 맞는 소켓·모델 오프셋을 적용합니다.</summary>
     public void ApplyCurrentOffsets()
     {
         if (gunSocket == null || equippedGun == null)
@@ -130,6 +134,7 @@ public class WeaponEquip : MonoBehaviour
         }
     }
 
+    /// <summary>획득한 무기 프리팹을 장착하고 해당 무기의 발사 간격을 저장합니다.</summary>
     public bool EquipPickupWeapon(GameObject weaponPrefab, float fireInterval = 0.1f)
     {
         if (weaponPrefab == null || gunSocket == null)

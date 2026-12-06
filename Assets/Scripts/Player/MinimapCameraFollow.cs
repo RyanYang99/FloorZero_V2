@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 미니맵 카메라 플레이어 추적
+/// <summary>미니맵 카메라를 플레이어 위의 일정 높이에 고정해 플레이어 위치를 추적합니다.</summary>
 public class MinimapCameraFollow : MonoBehaviour
 {
     [Header("추적 대상")]

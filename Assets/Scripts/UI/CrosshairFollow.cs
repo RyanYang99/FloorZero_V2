@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 크로스헤어 마우스 팔로우 
+/// <summary>화면의 마우스 위치를 Canvas 좌표로 변환해 크로스헤어 UI를 따라 움직입니다.</summary>
 public class CrosshairFollow : MonoBehaviour
 {
     private RectTransform rectTransform;

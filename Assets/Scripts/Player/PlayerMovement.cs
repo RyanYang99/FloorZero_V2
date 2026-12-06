@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 플레이어 이동 스크립트
-// (카메라뷰 고정 이동 , 회전 보정 , 애니메이션 상태 전환)
+/// <summary>플레이어의 탑다운 이동, 바라보는 방향, 권총·라이플 이동 애니메이션 상태를 관리합니다.</summary>
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
@@ -134,6 +133,8 @@ public class PlayerMovement : MonoBehaviour
             rawState = RawStateFromAngle(signedAngle);
         }
 
+        // AI활용코드: 방향을 바꿀 때 이전 방향의 대기 시간이 새 방향에 섞여 애니메이션이 튀는 현상을 막았습니다.
+        // 새 입력 상태가 달라지면 전환 대기 시간을 초기화하고, 짧은 지연과 각도 여유(hysteresis)를 적용합니다.
         // 상태 전환
         if (rawState != currentState)
         {
@@ -198,11 +199,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Gets the horizontal aim direction from the screen cursor using a plane
-    /// one unit above the player's feet. Shooting uses this same direction so
-    /// the character facing and the rifle ray cannot disagree.
-    /// </summary>
+    /// <summary>마우스 커서와 플레이어 기준 수평면으로 조준 방향을 계산합니다. 캐릭터 회전과 총알 레이가 같은 방향을 사용합니다.</summary>
     public bool TryGetAimDirection(Camera aimCamera, out Vector3 direction)
     {
         direction = Vector3.zero;
@@ -219,8 +216,8 @@ public class PlayerMovement : MonoBehaviour
         direction = aimPoint - aimPlaneOrigin;
         direction.y = 0f;
 
-        // Near the player's position the direction is undefined and can flip
-        // abruptly as the cursor crosses the player. Keep the previous facing.
+        // AI활용코드: 커서가 플레이어와 거의 겹치면 조준 벡터가 불안정해져 90도 방향으로 튀는 현상을 방지합니다.
+        // 방향 길이가 너무 짧으면 새 방향을 적용하지 않고 기존 바라보는 방향을 유지합니다.
         if (direction.sqrMagnitude < 0.01f)
         {
             direction = Vector3.zero;
@@ -231,6 +228,7 @@ public class PlayerMovement : MonoBehaviour
         return true;
     }
 
+    /// <summary>라이플 획득/해제에 맞춰 Animator Controller와 조준 상태를 전환합니다.</summary>
     public void SetRifleEquipped(bool equipped)
     {
         isRifleEquipped = equipped;
