@@ -21713,6 +21713,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Map_Stage2
       objectReference: {fileID: 0}
+    - target: {fileID: 3537338322072789930, guid: 053bbbb01d7661f4a91b5359c0e277bd, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1631471067847558483, guid: 053bbbb01d7661f4a91b5359c0e277bd, type: 3}
       propertyPath: m_LocalPosition.z
       value: -12.56
@@ -21936,13 +21940,38 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6581434836355753236, guid: 053bbbb01d7661f4a91b5359c0e277bd, type: 3}
       insertIndex: 55
       addedObject: {fileID: 335708920}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4567724403551891863, guid: 053bbbb01d7661f4a91b5359c0e277bd, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4698973966808926860}
   m_SourcePrefab: {fileID: 100100000, guid: 053bbbb01d7661f4a91b5359c0e277bd, type: 3}
 --- !u!224 &4698973966808926858 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5553208820562194244, guid: 053bbbb01d7661f4a91b5359c0e277bd, type: 3}
   m_PrefabInstance: {fileID: 4698973966808926857}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &4698973966808926859 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4567724403551891863, guid: 053bbbb01d7661f4a91b5359c0e277bd, type: 3}
+  m_PrefabInstance: {fileID: 4698973966808926857}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4698973966808926860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4698973966808926859}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e2a0e5a6861a794c8bc6869b1e3672d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LadderEscape
+  escapeText: {fileID: 0}
+  ladder: {fileID: 4698973966808926859}
+  nextSceneName: Stage_1
+  interactionDistance: 3
+  highlightColor: {r: 0.18431373, g: 0.92156863, b: 0.8352941, a: 1}
 --- !u!1001 &4887255834926926939
 PrefabInstance:
   m_ObjectHideFlags: 0

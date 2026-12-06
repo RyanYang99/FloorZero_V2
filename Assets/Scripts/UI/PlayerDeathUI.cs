@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Displays the death screen and restarts the run from Stage 1.</summary>
+/// <summary>Displays the death or stage-completion screen and handles replay.</summary>
 public sealed class PlayerDeathUI : MonoBehaviour
 {
     [Header("Death screen timing")]
@@ -22,9 +22,13 @@ public sealed class PlayerDeathUI : MonoBehaviour
     private TMP_Text replayText;
     private bool sequenceStarted;
     private bool replayAvailable;
+    private string replaySceneName = "Stage_1";
+    private string titleMessage = "You Are Dead...!";
+    private Color titleColor;
 
     private void Awake()
     {
+        titleColor = deathTextColor;
         BuildOverlay();
     }
 
@@ -34,6 +38,22 @@ public sealed class PlayerDeathUI : MonoBehaviour
             return;
 
         sequenceStarted = true;
+        replaySceneName = "Stage_1";
+        titleMessage = "You Are Dead...!";
+        titleColor = deathTextColor;
+        overlay.SetActive(true);
+        StartCoroutine(PlaySequence());
+    }
+
+    public void ShowCompletionSequence(string sceneToReplay = "Stage_1")
+    {
+        if (sequenceStarted)
+            return;
+
+        sequenceStarted = true;
+        replaySceneName = string.IsNullOrWhiteSpace(sceneToReplay) ? "Stage_1" : sceneToReplay;
+        titleMessage = "Stage Completed";
+        titleColor = Color.white;
         overlay.SetActive(true);
         StartCoroutine(PlaySequence());
     }
@@ -45,7 +65,7 @@ public sealed class PlayerDeathUI : MonoBehaviour
             replayAvailable = false;
             Time.timeScale = 1f;
             StageRunState.ClearRifle();
-            SceneManager.LoadScene("Stage_1");
+            SceneManager.LoadScene(replaySceneName);
         }
     }
 
@@ -68,6 +88,8 @@ public sealed class PlayerDeathUI : MonoBehaviour
             }
         }
 
+        deathText.text = titleMessage;
+        deathText.color = titleColor;
         deathText.gameObject.SetActive(true);
         yield return new WaitForSecondsRealtime(Mathf.Max(0f, replayPromptDelay));
         replayText.gameObject.SetActive(true);
