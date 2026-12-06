@@ -40,6 +40,8 @@ public class ZombieAI : MonoBehaviour
     private NavMeshAgent agent;
     private AudioSource audioSource;
     private bool isDead = false;
+    private bool isHitStunned = false;
+    private bool hasEnteredHitAnimation = false;
     private bool hasScreamed = false;
     private float lastAttackTime = 0f;
     private bool isAttacking = false;
@@ -86,6 +88,34 @@ public class ZombieAI : MonoBehaviour
     void Update()
     {
         if (isDead || player == null) return;
+
+        // 피격 전환 시작부터 피격 애니메이션이 끝날 때까지 NavMesh 이동을 멈춥니다.
+        // 현재 상태뿐 아니라 다음 상태도 확인해 전환 블렌드 중 이동이 새지 않게 합니다.
+        if (isHitStunned)
+        {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+            animator.SetFloat("Speed", 0f);
+            StopLoopSound();
+
+            AnimatorStateInfo currentState = animator.GetCurrentAnimatorStateInfo(0);
+            bool hitStateActive = currentState.IsName("Zombie_Hit");
+            if (animator.IsInTransition(0))
+            {
+                AnimatorStateInfo nextState = animator.GetNextAnimatorStateInfo(0);
+                hitStateActive |= nextState.IsName("Zombie_Hit");
+            }
+
+            if (hitStateActive)
+                hasEnteredHitAnimation = true;
+            else if (hasEnteredHitAnimation)
+            {
+                isHitStunned = false;
+                hasEnteredHitAnimation = false;
+            }
+
+            if (isHitStunned) return;
+        }
 
         // 플레이어 체력 확인
         PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
@@ -175,6 +205,11 @@ public class ZombieAI : MonoBehaviour
         if (isDead) return;
 
         currentHealth -= damage;
+        isHitStunned = true;
+        hasEnteredHitAnimation = false;
+        agent.isStopped = true;
+        agent.velocity = Vector3.zero;
+        animator.SetFloat("Speed", 0f);
         animator.SetTrigger("IsHit");
         PlayOneShotSound(hitSound);
 

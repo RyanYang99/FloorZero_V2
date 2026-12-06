@@ -37,10 +37,12 @@ public class PlayerMovement : MonoBehaviour
 
     private CharacterController controller;
     private Animator animator;
+    private Camera mainCamera;
     private Vector3 verticalVelocity;
 
     private int currentState;
     private int rawState;
+    private int pendingState;
     private float pendingTime;
     private float signedAngle;
     private Vector3 lastWorldMoveDir;
@@ -51,6 +53,7 @@ public class PlayerMovement : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
+        mainCamera = Camera.main;
 
         if (animator != null)
             animator.applyRootMotion = false;
@@ -81,19 +84,15 @@ public class PlayerMovement : MonoBehaviour
 
         lastWorldMoveDir = worldMoveDir;
 
-        // 캐릭터 회전 - 우클릭 시 마우스 방향, 평소 이동 방향 + 45도
-        Camera mainCam = Camera.main;
-        Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
-        Ray mouseRay = mainCam.ScreenPointToRay(Input.mousePosition);
-
-        // 마우스 위치를 기준으로 캐릭터 회전 방향 결정
-        if (groundPlane.Raycast(mouseRay, out float distance))
+        // 마우스 광선/지면 교차 검사는 조준 중에만 필요합니다.
+        if (Input.GetMouseButton(1) && mainCamera != null)
         {
-            Vector3 mouseWorldPos = mouseRay.GetPoint(distance);
+            Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
+            Ray mouseRay = mainCamera.ScreenPointToRay(Input.mousePosition);
 
-            // 에임중이면 -> 크로스헤어 방향을 바라봄
-            if (Input.GetMouseButton(1))
+            if (groundPlane.Raycast(mouseRay, out float distance))
             {
+                Vector3 mouseWorldPos = mouseRay.GetPoint(distance);
                 Vector3 directionToMouse = mouseWorldPos - transform.position;
                 directionToMouse.y = 0f;
 
@@ -109,18 +108,18 @@ public class PlayerMovement : MonoBehaviour
                     );
                 }
             }
-            // 우클릭을 하지 않을 때 -> 이동 방향을 바라봄
-            else if (worldMoveDir.sqrMagnitude > 0.01f)
-            {
-                Quaternion targetRotation = Quaternion.LookRotation(worldMoveDir);
-                targetRotation *= Quaternion.Euler(0f, rotationOffset, 0f); // ★ 45도 추가
+        }
+        // 우클릭을 하지 않을 때는 이동 방향을 바라봅니다.
+        else if (worldMoveDir.sqrMagnitude > 0.01f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(worldMoveDir);
+            targetRotation *= Quaternion.Euler(0f, rotationOffset, 0f);
 
-                transform.rotation = Quaternion.Slerp(
-                    transform.rotation,
-                    targetRotation,
-                    characterRotationSpeed * Time.deltaTime
-                );
-            }
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                targetRotation,
+                characterRotationSpeed * Time.deltaTime
+            );
         }
 
         // 애니메이션 판정
@@ -140,6 +139,15 @@ public class PlayerMovement : MonoBehaviour
         // 상태 전환
         if (rawState != currentState)
         {
+            // 입력 방향이 다시 바뀌면 이전 방향에서 누적한 대기 시간을 버립니다.
+            // 이전에는 서로 다른 방향 입력의 시간이 합산되어 새 방향으로
+            // 너무 빨리/늦게 튀는 전환이 발생할 수 있었습니다.
+            if (rawState != pendingState)
+            {
+                pendingState = rawState;
+                pendingTime = 0f;
+            }
+
             pendingTime += Time.deltaTime;
             bool immediate = (rawState == 0 || currentState == 0);
 
@@ -147,11 +155,13 @@ public class PlayerMovement : MonoBehaviour
             {
                 currentState = rawState;
                 pendingTime = 0f;
+                pendingState = rawState;
             }
         }
         else
         {
             pendingTime = 0f;
+            pendingState = currentState;
         }
 
         // Animator 파라미터
