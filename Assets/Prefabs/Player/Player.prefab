@@ -2092,6 +2092,7 @@ MonoBehaviour:
   animRotationOffset: -10
   drawDebug: 1
   showDebugUI: 1
+  rifleAnimatorController: {fileID: 9100000, guid: b5ce94af76d44cc9b2dfbb72954a2d8a, type: 2}
 --- !u!114 &6854064609670038701
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2107,6 +2108,13 @@ MonoBehaviour:
   gunObject: {fileID: 4471625579575425553, guid: 7eb85ab4dcd1fc24a81ce4a029da6d2c, type: 3}
   gunRotationOffset: {x: 64.664, y: 162.478, z: 245.577}
   gunPositionOffset: {x: -0.06, y: 0.165, z: 0.075}
+  rifleRotationOffset: {x: 64.664, y: 162.478, z: 245.577}
+  riflePositionOffset: {x: 0, y: 0.02, z: 0.02}
+  rifleMagazineSize: 30
+  rifleStartingReserveAmmo: 60
+  rifleModelPosition: {x: -0.067, y: -0.03, z: -0.14}
+  rifleModelRotation: {x: 35.829, y: -158.41, z: -37.247}
+  rifleModelScale: {x: 0.8, y: 0.8, z: 0.8}
 --- !u!114 &4618781689579473805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2122,10 +2130,17 @@ MonoBehaviour:
   damage: 20
   range: 50
   fireRate: 0.3
+  rifleFireInterval: 0.1
   shootSound: {fileID: 8300000, guid: 99348524f0ef5b3469b6d1976f17370c, type: 3}
   reloadSound: {fileID: 8300000, guid: 0691163014aba1549afecc26fec14ab4, type: 3}
   emptySound: {fileID: 8300000, guid: 3de7713f7dd4a144fb85bdf1efdc1ead, type: 3}
   impactEffect: {fileID: 0}
+  bloodColor: {r: 0.62, g: 0.025, b: 0.035, a: 1}
+  bloodParticleCount: 8
+  bloodParticleSize: 0.045
+  bloodParticleSpeed: 1.1
+  bloodParticleLifetime: 0.45
+  bloodGravity: 1.5
   fpsCam: {fileID: 0}
   zombieLayer:
     serializedVersion: 2

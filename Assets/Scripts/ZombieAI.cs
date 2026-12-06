@@ -19,9 +19,17 @@ public class ZombieAI : MonoBehaviour
     public float attackCooldown = 2f;
     public float attackDamage = 20f;
 
+    [Header("AI 성능")]
+    [Min(0.05f)] public float decisionInterval = 0.15f;
+    [Min(0.05f)] public float destinationUpdateDistance = 0.5f;
+
     [Header("체력")]
     public float maxHealth = 100f;
     private float currentHealth;
+
+    [Header("사망 시 탄약 드롭")]
+    public bool dropAmmoOnDeath = true;
+    public float ammoDropOffsetY = 0.2f;
 
     [Header("체력바 UI")]
     public GameObject healthBarUI;
@@ -38,6 +46,7 @@ public class ZombieAI : MonoBehaviour
 
     private Animator animator;
     private NavMeshAgent agent;
+    private PlayerHealth playerHealth;
     private AudioSource audioSource;
     private bool isDead = false;
     private bool isHitStunned = false;
@@ -47,6 +56,9 @@ public class ZombieAI : MonoBehaviour
     private bool isAttacking = false;
     private Coroutine hideHealthBarCoroutine;
     private AudioClip currentLoopClip;
+    private float nextDecisionTime;
+    private Vector3 lastDestination;
+    private bool hasDestination;
 
     void Start()
     {
@@ -77,6 +89,14 @@ public class ZombieAI : MonoBehaviour
             if (p != null) player = p.transform;
         }
 
+        if (player != null)
+            playerHealth = player.GetComponent<PlayerHealth>();
+
+        if (animator != null)
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+
+        nextDecisionTime = Time.time;
+
         if (healthBarUI != null)
         {
             healthBarUI.SetActive(false);
@@ -88,6 +108,14 @@ public class ZombieAI : MonoBehaviour
     void Update()
     {
         if (isDead || player == null) return;
+
+        if (Time.time < nextDecisionTime)
+            return;
+        float interval = decisionInterval > 0f ? decisionInterval : 0.15f;
+        nextDecisionTime = Time.time + Mathf.Max(0.05f, interval);
+
+        if (playerHealth == null)
+            playerHealth = player.GetComponent<PlayerHealth>();
 
         // 피격 전환 시작부터 피격 애니메이션이 끝날 때까지 NavMesh 이동을 멈춥니다.
         // 현재 상태뿐 아니라 다음 상태도 확인해 전환 블렌드 중 이동이 새지 않게 합니다.
@@ -118,10 +146,10 @@ public class ZombieAI : MonoBehaviour
         }
 
         // 플레이어 체력 확인
-        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
         if (playerHealth != null && playerHealth.IsDead)
         {
             agent.isStopped = true;
+            ClearDestination();
             animator.SetFloat("Speed", 0f);
             return;
         }
@@ -132,6 +160,7 @@ public class ZombieAI : MonoBehaviour
         if (dist <= attackRange)
         {
             agent.isStopped = true;
+            ClearDestination();
             animator.SetFloat("Speed", 0f);
 
             // 공격 범위에서는 루프 사운드 끄기
@@ -154,7 +183,7 @@ public class ZombieAI : MonoBehaviour
             }
 
             agent.isStopped = false;
-            agent.SetDestination(player.position);
+            UpdateDestination(player.position);
 
             // 걷기/Idle 전환
             if (agent.velocity.magnitude > 0.1f)
@@ -172,6 +201,7 @@ public class ZombieAI : MonoBehaviour
         else
         {
             agent.isStopped = true;
+            ClearDestination();
             animator.SetFloat("Speed", 0f);
             PlayLoopSound(idleSound);
         }
@@ -190,7 +220,6 @@ public class ZombieAI : MonoBehaviour
         yield return new WaitForSeconds(0.8f);
 
         // 플레이어에게 데미지 적용
-        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
         if (playerHealth != null)
         {
             playerHealth.TakeDamage(attackDamage);
@@ -271,6 +300,9 @@ public class ZombieAI : MonoBehaviour
         animator.SetTrigger("IsDead");
         agent.isStopped = true;
 
+        if (dropAmmoOnDeath)
+            AmmoPickup.Spawn(transform.position + Vector3.up * ammoDropOffsetY);
+
         StopLoopSound();
         PlayOneShotSound(dieSound);
 
@@ -293,14 +325,39 @@ public class ZombieAI : MonoBehaviour
 
         if (agent != null) agent.enabled = false;
 
-        Transform redDotTransform = transform.Find("RedDot");
-        if (redDotTransform != null)
+        // Female zombie prefab nests its marker under the model hierarchy, unlike
+        // the original zombie's direct child. Search the full hierarchy so both work.
+        Transform[] descendants = GetComponentsInChildren<Transform>(true);
+        foreach (Transform descendant in descendants)
         {
-            redDotTransform.gameObject.SetActive(false);
+            if (descendant.name == "RedDot")
+                descendant.gameObject.SetActive(false);
         }
 
         // 사망 후 AudioSource 비활성화 - 사망음만 재생
         StartCoroutine(DisableAudioAfterDeath());
+    }
+
+    private void UpdateDestination(Vector3 destination)
+    {
+        float updateDistance = destinationUpdateDistance > 0f
+            ? Mathf.Max(0.05f, destinationUpdateDistance)
+            : 0.5f;
+        if (!hasDestination
+            || (destination - lastDestination).sqrMagnitude >= updateDistance * updateDistance
+            || !agent.hasPath)
+        {
+            agent.SetDestination(destination);
+            lastDestination = destination;
+            hasDestination = true;
+        }
+    }
+
+    private void ClearDestination()
+    {
+        if (agent != null && agent.enabled && agent.hasPath)
+            agent.ResetPath();
+        hasDestination = false;
     }
 
     private IEnumerator DisableAudioAfterDeath()

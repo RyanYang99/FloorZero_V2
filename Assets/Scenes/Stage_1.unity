@@ -917,7 +917,11 @@ MonoBehaviour:
   moveSpeed: 0.5
   attackCooldown: 2
   attackDamage: 20
+  decisionInterval: 0.15
+  destinationUpdateDistance: 0.5
   maxHealth: 100
+  dropAmmoOnDeath: 1
+  ammoDropOffsetY: 0.2
   healthBarUI: {fileID: 657257237}
   healthBarFill: {fileID: 1541794460}
   healthBarShowTime: 2
@@ -1394,7 +1398,11 @@ MonoBehaviour:
   moveSpeed: 0.5
   attackCooldown: 2
   attackDamage: 20
+  decisionInterval: 0.15
+  destinationUpdateDistance: 0.5
   maxHealth: 100
+  dropAmmoOnDeath: 1
+  ammoDropOffsetY: 0.2
   healthBarUI: {fileID: 1013287144}
   healthBarFill: {fileID: 2120010422}
   healthBarShowTime: 2
@@ -2416,7 +2424,11 @@ MonoBehaviour:
   moveSpeed: 0.5
   attackCooldown: 2
   attackDamage: 20
+  decisionInterval: 0.15
+  destinationUpdateDistance: 0.5
   maxHealth: 100
+  dropAmmoOnDeath: 1
+  ammoDropOffsetY: 0.2
   healthBarUI: {fileID: 844651705}
   healthBarFill: {fileID: 823576536}
   healthBarShowTime: 2
@@ -2970,7 +2982,11 @@ MonoBehaviour:
   moveSpeed: 0.5
   attackCooldown: 2
   attackDamage: 20
+  decisionInterval: 0.15
+  destinationUpdateDistance: 0.5
   maxHealth: 100
+  dropAmmoOnDeath: 1
+  ammoDropOffsetY: 0.2
   healthBarUI: {fileID: 64843740}
   healthBarFill: {fileID: 768473963}
   healthBarShowTime: 2
@@ -3154,7 +3170,11 @@ MonoBehaviour:
   moveSpeed: 0.5
   attackCooldown: 2
   attackDamage: 20
+  decisionInterval: 0.15
+  destinationUpdateDistance: 0.5
   maxHealth: 100
+  dropAmmoOnDeath: 1
+  ammoDropOffsetY: 0.2
   healthBarUI: {fileID: 1604496180}
   healthBarFill: {fileID: 419000652}
   healthBarShowTime: 2
@@ -4208,7 +4228,11 @@ MonoBehaviour:
   moveSpeed: 0.5
   attackCooldown: 2
   attackDamage: 20
+  decisionInterval: 0.15
+  destinationUpdateDistance: 0.5
   maxHealth: 100
+  dropAmmoOnDeath: 1
+  ammoDropOffsetY: 0.2
   healthBarUI: {fileID: 1222332656}
   healthBarFill: {fileID: 512349716}
   healthBarShowTime: 2
@@ -4411,6 +4435,18 @@ PrefabInstance:
     - target: {fileID: 7013829197357312047, guid: a0cb7dbeb224c1e44aba5c6241b35d8c, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499315158318779096, guid: a0cb7dbeb224c1e44aba5c6241b35d8c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.8870109
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499315158318779096, guid: a0cb7dbeb224c1e44aba5c6241b35d8c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.46174863
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499315158318779096, guid: a0cb7dbeb224c1e44aba5c6241b35d8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -55
       objectReference: {fileID: 0}
     - target: {fileID: 7646532530921714325, guid: a0cb7dbeb224c1e44aba5c6241b35d8c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4700,6 +4736,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1bfa010b57ebc44997c06777711df6b, type: 3}
+--- !u!1001 &7393328759631159660
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124587683968425238, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7439215067502700163, guid: fb80af99ef10e73408e588b039c81668, type: 3}
+      propertyPath: m_Name
+      value: WeaponSpawnPorints
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fb80af99ef10e73408e588b039c81668, type: 3}
 --- !u!1001 &8462027385100449836
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4785,3 +4878,4 @@ SceneRoots:
   - {fileID: 272469652}
   - {fileID: 4698973966808926857}
   - {fileID: 7106350227000360309}
+  - {fileID: 7393328759631159660}

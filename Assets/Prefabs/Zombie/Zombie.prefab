@@ -585,6 +585,8 @@ MonoBehaviour:
   attackCooldown: 2
   attackDamage: 20
   maxHealth: 100
+  dropAmmoOnDeath: 1
+  ammoDropOffsetY: 0.2
   healthBarUI: {fileID: 8024790611011424888}
   healthBarFill: {fileID: 5543349363713602669}
   healthBarShowTime: 2

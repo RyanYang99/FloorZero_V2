@@ -15,15 +15,27 @@ public class PlayerUI : MonoBehaviour
     [Header("플레이어 참조")]
     public PlayerHealth playerHealth;
 
-    [Header("총알 설정")]
-    public int maxAmmo = 12;
-    private int currentAmmo;
-    public bool infiniteAmmo = true; // 무제한 탄창
+    [Header("권총 탄약 시작값")]
+    [Min(1)] public int pistolMagazineSize = 12;
+    [Min(0)] public int pistolStartingReserveAmmo = 50;
+    [Min(0)] public float reloadDuration = 1.5f;
+
+    private int currentMagazineAmmo;
+    private int reserveAmmo;
+    private int activeMagazineCapacity;
+    private int pistolMagazineAmmo;
+    private int pistolReserveAmmo;
+    private int rifleMagazineAmmo;
+    private int rifleReserveAmmo;
+    private bool hasRifleAmmoProfile;
+    private bool activeWeaponIsRifle;
     private bool isReloading = false;
 
     void Start()
     {
-        currentAmmo = maxAmmo;
+        pistolMagazineAmmo = Mathf.Max(1, pistolMagazineSize);
+        pistolReserveAmmo = Mathf.Max(0, pistolStartingReserveAmmo);
+        LoadPistolAmmo();
         UpdateAmmoUI();
         UpdateHealthUI();
     }
@@ -36,7 +48,8 @@ public class PlayerUI : MonoBehaviour
         }
 
         // R키로 재장전
-        if (Input.GetKeyDown(KeyCode.R) && !isReloading && currentAmmo < maxAmmo)
+        if (Input.GetKeyDown(KeyCode.R) && !isReloading
+            && currentMagazineAmmo < activeMagazineCapacity && reserveAmmo > 0)
         {
             StartCoroutine(Reload());
         }
@@ -58,8 +71,7 @@ public class PlayerUI : MonoBehaviour
     {
         if (ammoText == null) return;
 
-        // 무제한 표시는 항상 유지 (추후 탄 수급 기능 추가할 예정) 
-        ammoText.text = $"{currentAmmo} / ∞";
+        ammoText.text = $"{currentMagazineAmmo} / {reserveAmmo}";
     }
 
     // 총을 쏠 때 호출 - 탄약이 있으면 true, 없으면 false
@@ -68,20 +80,104 @@ public class PlayerUI : MonoBehaviour
         if (isReloading) return false;
 
         // 무제한 탄약이면 항상 true
-        if (currentAmmo > 0)
+        if (currentMagazineAmmo > 0)
         {
-            currentAmmo--;
+            currentMagazineAmmo--;
+            StoreActiveAmmo();
             UpdateAmmoUI();
             return true;
         }
         else
         {
-            Debug.Log("탄약이 없음 -> R키로 재장전필요");
+            Debug.Log("탄창이 비었습니다. R키로 재장전하세요.");
 
             GunShooting gun = FindFirstObjectByType<GunShooting>();
             if (gun != null) gun.PlayEmptySound();
 
             return false;
+        }
+    }
+
+    public void EquipRifle(int magazineSize, int startingReserveAmmo)
+    {
+        StoreActiveAmmo();
+        activeWeaponIsRifle = true;
+
+        int requestedMagazineSize = Mathf.Max(1, magazineSize);
+        if (!hasRifleAmmoProfile)
+        {
+            rifleMagazineAmmo = requestedMagazineSize;
+            rifleReserveAmmo = Mathf.Max(0, startingReserveAmmo);
+            hasRifleAmmoProfile = true;
+        }
+        else
+        {
+            rifleMagazineAmmo = Mathf.Min(rifleMagazineAmmo, requestedMagazineSize);
+        }
+
+        LoadRifleAmmo(requestedMagazineSize);
+        UpdateAmmoUI();
+    }
+
+    public void CaptureCurrentAmmo(out bool isRifle, out int magazineAmmo, out int currentReserveAmmo)
+    {
+        StoreActiveAmmo();
+        isRifle = activeWeaponIsRifle;
+        magazineAmmo = currentMagazineAmmo;
+        currentReserveAmmo = reserveAmmo;
+    }
+
+    public void RestoreRifleAmmo(int magazineAmmo, int currentReserveAmmo, int magazineSize)
+    {
+        StoreActiveAmmo();
+        activeMagazineCapacity = Mathf.Max(1, magazineSize);
+        hasRifleAmmoProfile = true;
+        rifleMagazineAmmo = Mathf.Clamp(magazineAmmo, 0, activeMagazineCapacity);
+        rifleReserveAmmo = Mathf.Max(0, currentReserveAmmo);
+        LoadRifleAmmo(activeMagazineCapacity);
+        UpdateAmmoUI();
+    }
+
+    public int CurrentMagazineCapacity => activeMagazineCapacity;
+
+    public void AddReserveAmmo(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        reserveAmmo += amount;
+        StoreActiveAmmo();
+        UpdateAmmoUI();
+        Debug.Log($"탄약 획득: +{amount}, 현재 {currentMagazineAmmo}/{reserveAmmo}");
+    }
+
+    private void LoadPistolAmmo()
+    {
+        activeWeaponIsRifle = false;
+        activeMagazineCapacity = Mathf.Max(1, pistolMagazineSize);
+        currentMagazineAmmo = pistolMagazineAmmo;
+        reserveAmmo = pistolReserveAmmo;
+    }
+
+    private void LoadRifleAmmo(int magazineSize)
+    {
+        activeWeaponIsRifle = true;
+        activeMagazineCapacity = Mathf.Max(1, magazineSize);
+        currentMagazineAmmo = Mathf.Min(rifleMagazineAmmo, activeMagazineCapacity);
+        reserveAmmo = rifleReserveAmmo;
+    }
+
+    private void StoreActiveAmmo()
+    {
+        if (activeWeaponIsRifle)
+        {
+            rifleMagazineAmmo = currentMagazineAmmo;
+            rifleReserveAmmo = reserveAmmo;
+        }
+        else
+        {
+            pistolMagazineAmmo = currentMagazineAmmo;
+            pistolReserveAmmo = reserveAmmo;
         }
     }
 
@@ -98,9 +194,13 @@ public class PlayerUI : MonoBehaviour
         }
 
         // 재장전 시간
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(Mathf.Max(0f, reloadDuration));
 
-        currentAmmo = maxAmmo;
+        int neededAmmo = activeMagazineCapacity - currentMagazineAmmo;
+        int loadedAmmo = Mathf.Min(neededAmmo, reserveAmmo);
+        currentMagazineAmmo += loadedAmmo;
+        reserveAmmo -= loadedAmmo;
+        StoreActiveAmmo();
         UpdateAmmoUI();
         isReloading = false;
         Debug.Log("재장전 완료");

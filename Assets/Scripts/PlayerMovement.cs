@@ -35,9 +35,13 @@ public class PlayerMovement : MonoBehaviour
     public bool drawDebug = true;
     public bool showDebugUI = true;
 
+    [Header("라이플 애니메이터")]
+    public RuntimeAnimatorController rifleAnimatorController;
+
     private CharacterController controller;
     private Animator animator;
     private Camera mainCamera;
+    private RuntimeAnimatorController defaultAnimatorController;
     private Vector3 verticalVelocity;
 
     private int currentState;
@@ -48,6 +52,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 lastWorldMoveDir;
     private float lastActiveTime = -999f;
     private bool isAiming;
+    private bool isRifleEquipped;
 
     private void Awake()
     {
@@ -56,7 +61,10 @@ public class PlayerMovement : MonoBehaviour
         mainCamera = Camera.main;
 
         if (animator != null)
+        {
             animator.applyRootMotion = false;
+            defaultAnimatorController = animator.runtimeAnimatorController;
+        }
     }
 
     private void Update()
@@ -74,7 +82,7 @@ public class PlayerMovement : MonoBehaviour
         if (activeInput)
             lastActiveTime = Time.time;
 
-        isAiming = (Time.time - lastActiveTime) <= aimStanceHoldTime;
+        isAiming = isRifleEquipped || (Time.time - lastActiveTime) <= aimStanceHoldTime;
 
         // 고정 이동 방향 - 월드 좌표계 기준
         Vector3 worldMoveDir = new Vector3(h, 0f, v);
@@ -87,26 +95,16 @@ public class PlayerMovement : MonoBehaviour
         // 마우스 광선/지면 교차 검사는 조준 중에만 필요합니다.
         if (Input.GetMouseButton(1) && mainCamera != null)
         {
-            Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
-            Ray mouseRay = mainCamera.ScreenPointToRay(Input.mousePosition);
-
-            if (groundPlane.Raycast(mouseRay, out float distance))
+            if (TryGetAimDirection(mainCamera, out Vector3 directionToMouse))
             {
-                Vector3 mouseWorldPos = mouseRay.GetPoint(distance);
-                Vector3 directionToMouse = mouseWorldPos - transform.position;
-                directionToMouse.y = 0f;
+                Quaternion targetRotation = Quaternion.LookRotation(directionToMouse);
+                targetRotation *= Quaternion.Euler(0f, rotationOffset, 0f);
 
-                if (directionToMouse.sqrMagnitude > 0.01f)
-                {
-                    Quaternion targetRotation = Quaternion.LookRotation(directionToMouse);
-                    targetRotation *= Quaternion.Euler(0f, rotationOffset, 0f); // ★ 45도 추가
-
-                    transform.rotation = Quaternion.Slerp(
-                        transform.rotation,
-                        targetRotation,
-                        characterRotationSpeed * Time.deltaTime
-                    );
-                }
+                transform.rotation = Quaternion.Slerp(
+                    transform.rotation,
+                    targetRotation,
+                    characterRotationSpeed * Time.deltaTime
+                );
             }
         }
         // 우클릭을 하지 않을 때는 이동 방향을 바라봅니다.
@@ -169,6 +167,7 @@ public class PlayerMovement : MonoBehaviour
         {
             animator.SetInteger("MoveState", currentState);
             animator.SetBool("IsAiming", isAiming);
+            animator.SetBool("IsRifleEquipped", isRifleEquipped);
         }
 
         // 속도 적용
@@ -196,6 +195,73 @@ public class PlayerMovement : MonoBehaviour
         {
             Debug.DrawLine(transform.position, transform.position + worldMoveDir * 2f, Color.green);
             Debug.DrawLine(transform.position, transform.position + transform.forward * 2f, Color.blue);
+        }
+    }
+
+    /// <summary>
+    /// Gets the horizontal aim direction from the screen cursor using a plane
+    /// one unit above the player's feet. Shooting uses this same direction so
+    /// the character facing and the rifle ray cannot disagree.
+    /// </summary>
+    public bool TryGetAimDirection(Camera aimCamera, out Vector3 direction)
+    {
+        direction = Vector3.zero;
+        if (aimCamera == null)
+            return false;
+
+        Vector3 aimPlaneOrigin = transform.position + Vector3.up;
+        Plane aimPlane = new Plane(Vector3.up, aimPlaneOrigin);
+        Ray mouseRay = aimCamera.ScreenPointToRay(Input.mousePosition);
+        if (!aimPlane.Raycast(mouseRay, out float distance))
+            return false;
+
+        Vector3 aimPoint = mouseRay.GetPoint(distance);
+        direction = aimPoint - aimPlaneOrigin;
+        direction.y = 0f;
+
+        // Near the player's position the direction is undefined and can flip
+        // abruptly as the cursor crosses the player. Keep the previous facing.
+        if (direction.sqrMagnitude < 0.01f)
+        {
+            direction = Vector3.zero;
+            return false;
+        }
+
+        direction.Normalize();
+        return true;
+    }
+
+    public void SetRifleEquipped(bool equipped)
+    {
+        isRifleEquipped = equipped;
+
+        if (animator != null && animator.isActiveAndEnabled)
+        {
+            RuntimeAnimatorController targetController = equipped
+                ? rifleAnimatorController
+                : defaultAnimatorController;
+
+            if (targetController != null && animator.runtimeAnimatorController != targetController)
+            {
+                animator.runtimeAnimatorController = targetController;
+                animator.Rebind();
+                animator.Update(0f);
+            }
+        }
+
+        if (equipped)
+        {
+            isAiming = true;
+            lastActiveTime = Time.time;
+        }
+
+        if (animator != null && animator.isActiveAndEnabled)
+        {
+            animator.SetInteger("MoveState", equipped ? 0 : currentState);
+            animator.SetBool("IsRifleEquipped", isRifleEquipped);
+            animator.SetBool("IsAiming", isAiming);
+            if (equipped)
+                animator.Play(Animator.StringToHash("Base Layer.RifleIdle"), 0, 0f);
         }
     }
 

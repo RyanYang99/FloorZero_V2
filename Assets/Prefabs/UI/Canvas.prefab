@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "12 / \u221E"
+  m_text: 12 / 50
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -936,8 +936,9 @@ MonoBehaviour:
   lowHealthColor: {r: 0.6603774, g: 0.19001423, b: 0.19001423, a: 1}
   lowHealthThreshold: 0.3
   playerHealth: {fileID: 0}
-  maxAmmo: 12
-  infiniteAmmo: 1
+  pistolMagazineSize: 12
+  pistolStartingReserveAmmo: 50
+  reloadDuration: 1.5
 --- !u!1 &6091356711438893439
 GameObject:
   m_ObjectHideFlags: 0

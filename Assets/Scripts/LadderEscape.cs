@@ -113,6 +113,35 @@ public class LadderEscape : MonoBehaviour
     {
         Debug.Log("탈출 성공! 다음 스테이지로 이동합니다.");
 
+        // 다음 씬의 Player 프리팹은 새로 생성되므로, 획득한 라이플과 탄약을
+        // 씬 전환 전에 런타임 상태에 기록해 Stage 2에서 복원합니다.
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        WeaponEquip weaponEquip = playerObject != null
+            ? playerObject.GetComponent<WeaponEquip>()
+            : null;
+        PlayerUI playerUI = FindFirstObjectByType<PlayerUI>();
+
+        if (weaponEquip != null && weaponEquip.IsRifleEquipped)
+        {
+            int magazineAmmo = weaponEquip.RifleMagazineSize;
+            int reserveAmmo = weaponEquip.RifleStartingReserveAmmo;
+            if (playerUI != null)
+            {
+                playerUI.CaptureCurrentAmmo(out bool isRifle, out int currentMagazine, out int currentReserve);
+                if (isRifle)
+                {
+                    magazineAmmo = currentMagazine;
+                    reserveAmmo = currentReserve;
+                }
+            }
+
+            StageRunState.RecordRifle(magazineAmmo, reserveAmmo, weaponEquip.EquippedFireInterval);
+        }
+        else
+        {
+            StageRunState.ClearRifle();
+        }
+
         // UI 숨기기
         ShowEscapeUI(false);
 
