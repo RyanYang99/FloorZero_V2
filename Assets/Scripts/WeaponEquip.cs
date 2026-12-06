@@ -14,6 +14,8 @@ public class WeaponEquip : MonoBehaviour
     private Transform gunSocket; // 건 소켓
     private GameObject equippedGun;
 
+    public Transform EquippedGunTransform => equippedGun != null ? equippedGun.transform : null;
+
     void Start()
     {
         Animator anim = GetComponentInChildren<Animator>();
