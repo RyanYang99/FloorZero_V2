@@ -1,0 +1,308 @@
+using UnityEngine;
+using UnityEngine.AI;
+using System.Collections;
+using UnityEngine.UI;
+
+// 좀비 AI
+[RequireComponent(typeof(NavMeshAgent))]
+public class ZombieAI : MonoBehaviour
+{
+    [Header("대상")]
+    public Transform player;
+
+    [Header("범위")]
+    public float detectionRange = 10f;
+    public float attackRange = 1.5f;
+
+    [Header("이동 및 공격")]
+    public float moveSpeed = 2f;
+    public float attackCooldown = 2f;
+    public float attackDamage = 20f;
+
+    [Header("체력")]
+    public float maxHealth = 100f;
+    private float currentHealth;
+
+    [Header("체력바 UI")]
+    public GameObject healthBarUI;
+    public Image healthBarFill;
+    public float healthBarShowTime = 2f;
+
+    [Header("좀비 사운드")]
+    public AudioClip idleSound;
+    public AudioClip walkSound;
+    public AudioClip screamSound;
+    public AudioClip hitSound;
+    public AudioClip attackSound;
+    public AudioClip dieSound;
+
+    private Animator animator;
+    private NavMeshAgent agent;
+    private AudioSource audioSource;
+    private bool isDead = false;
+    private bool hasScreamed = false;
+    private float lastAttackTime = 0f;
+    private bool isAttacking = false;
+    private Coroutine hideHealthBarCoroutine;
+    private AudioClip currentLoopClip;
+
+    void Start()
+    {
+        animator = GetComponent<Animator>();
+        agent = GetComponent<NavMeshAgent>();
+        currentHealth = maxHealth;
+
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.spatialBlend = 1f;
+            audioSource.minDistance = 3f;
+            audioSource.maxDistance = 30f;
+        }
+
+        if (agent != null)
+        {
+            agent.updatePosition = true;
+            agent.updateRotation = true;
+            agent.speed = moveSpeed;
+            agent.stoppingDistance = attackRange;
+        }
+
+        if (player == null)
+        {
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) player = p.transform;
+        }
+
+        if (healthBarUI != null)
+        {
+            healthBarUI.SetActive(false);
+        }
+
+        PlayLoopSound(idleSound);
+    }
+
+    void Update()
+    {
+        if (isDead || player == null) return;
+
+        // 플레이어 체력 확인
+        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+        if (playerHealth != null && playerHealth.IsDead)
+        {
+            agent.isStopped = true;
+            animator.SetFloat("Speed", 0f);
+            return;
+        }
+        // 플레이어와의 거리 계산
+        float dist = Vector3.Distance(transform.position, player.position);
+
+        // 공격 범위 안
+        if (dist <= attackRange)
+        {
+            agent.isStopped = true;
+            animator.SetFloat("Speed", 0f);
+
+            // 공격 범위에서는 루프 사운드 끄기
+            StopLoopSound();
+
+            // 공격 쿨다운 확인 후 공격
+            if (!isAttacking && Time.time - lastAttackTime >= attackCooldown)
+            {
+                StartCoroutine(AttackSequence());
+            }
+        }
+        // 발견 범위 안 (추적)
+        else if (dist <= detectionRange)
+        {
+            if (!hasScreamed)
+            {
+                animator.SetTrigger("IsScreaming");
+                PlayOneShotSound(screamSound);
+                hasScreamed = true;
+            }
+
+            agent.isStopped = false;
+            agent.SetDestination(player.position);
+
+            // 걷기/Idle 전환
+            if (agent.velocity.magnitude > 0.1f)
+            {
+                animator.SetFloat("Speed", 1f);
+                PlayLoopSound(walkSound);
+            }
+            else
+            {
+                animator.SetFloat("Speed", 0f);
+                PlayLoopSound(idleSound);
+            }
+        }
+        // 범위 밖
+        else
+        {
+            agent.isStopped = true;
+            animator.SetFloat("Speed", 0f);
+            PlayLoopSound(idleSound);
+        }
+    }
+
+    // 공격 시퀀스 코루틴
+    private IEnumerator AttackSequence()
+    {
+        isAttacking = true;
+        animator.SetTrigger("IsAttacking");
+        lastAttackTime = Time.time;
+
+        PlayOneShotSound(attackSound);
+
+        // 공격 애니메이션이 끝난 후 데미지 적용
+        yield return new WaitForSeconds(0.8f);
+
+        // 플레이어에게 데미지 적용
+        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+        if (playerHealth != null)
+        {
+            playerHealth.TakeDamage(attackDamage);
+        }
+
+        isAttacking = false;
+    }
+
+    // 플레이어에게 데미지 받기
+    public void TakeDamage(float damage)
+    {
+        if (isDead) return;
+
+        currentHealth -= damage;
+        animator.SetTrigger("IsHit");
+        PlayOneShotSound(hitSound);
+
+        // 체력바 업데이트 및 표시
+        UpdateHealthBar();
+        ShowHealthBarTemporarily();
+
+        if (currentHealth <= 0f)
+        {
+            Die();
+        }
+    }
+
+    // 체력바 업데이트
+    private void UpdateHealthBar()
+    {
+        if (healthBarFill != null)
+        {
+            float healthPercent = currentHealth / maxHealth;
+            healthBarFill.fillAmount = healthPercent;
+        }
+    }
+
+    // 체력바를 일정 시간 동안 표시
+    private void ShowHealthBarTemporarily()
+    {
+        if (healthBarUI != null)
+        {
+            healthBarUI.SetActive(true);
+
+            if (hideHealthBarCoroutine != null)
+            {
+                StopCoroutine(hideHealthBarCoroutine);
+            }
+
+            hideHealthBarCoroutine = StartCoroutine(HideHealthBarAfterDelay());
+        }
+    }
+
+    // 일정 시간 후 체력바 숨기기
+    private IEnumerator HideHealthBarAfterDelay()
+    {
+        yield return new WaitForSeconds(healthBarShowTime);
+
+        if (healthBarUI != null && !isDead)
+        {
+            healthBarUI.SetActive(false);
+        }
+
+        hideHealthBarCoroutine = null;
+    }
+
+    // 좀비 사망 처리
+    private void Die()
+    {
+        if (isDead) return;
+
+        isDead = true;
+        animator.SetTrigger("IsDead");
+        agent.isStopped = true;
+
+        StopLoopSound();
+        PlayOneShotSound(dieSound);
+
+        // 체력바 숨기기
+        if (hideHealthBarCoroutine != null)
+        {
+            StopCoroutine(hideHealthBarCoroutine);
+            hideHealthBarCoroutine = null;
+        }
+
+        // 체력바 UI 비활성화
+        if (healthBarUI != null)
+        {
+            healthBarUI.SetActive(false);
+        }
+
+        // 사망 후 Collider와 NavMeshAgent 비활성화
+        Collider col = GetComponent<Collider>();
+        if (col != null) col.enabled = false;
+
+        if (agent != null) agent.enabled = false;
+
+        Transform redDotTransform = transform.Find("RedDot");
+        if (redDotTransform != null)
+        {
+            redDotTransform.gameObject.SetActive(false);
+        }
+
+        // 사망 후 AudioSource 비활성화 - 사망음만 재생
+        StartCoroutine(DisableAudioAfterDeath());
+    }
+
+    private IEnumerator DisableAudioAfterDeath()
+    {
+        yield return new WaitForSeconds(3f); // 사망음 길이만큼 대기
+        if (audioSource != null)
+        {
+            audioSource.enabled = false;
+        }
+    }
+
+    private void PlayLoopSound(AudioClip clip)
+    {
+        if (clip == null || audioSource == null) return;
+        if (currentLoopClip == clip && audioSource.isPlaying) return;
+
+        StopLoopSound();
+        currentLoopClip = clip;
+        audioSource.clip = clip;
+        audioSource.loop = true;
+        audioSource.Play();
+    }
+
+    private void StopLoopSound()
+    {
+        if (audioSource != null && audioSource.loop)
+        {
+            audioSource.Stop();
+        }
+        currentLoopClip = null;
+    }
+
+    private void PlayOneShotSound(AudioClip clip)
+    {
+        if (clip != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
+    }
+}

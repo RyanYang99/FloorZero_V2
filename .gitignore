@@ -136,3 +136,10 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Large manual sync folders
+Assets/Resources/Audio/
+Assets/Resources/Map/
+Assets/Resources/Player/
+Assets/Resources/Weapons/
+Assets/Resources/Zombie/
