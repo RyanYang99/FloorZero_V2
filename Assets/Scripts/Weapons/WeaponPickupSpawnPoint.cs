@@ -89,7 +89,7 @@ public class WeaponPickupSpawnPoint : MonoBehaviour
             + Vector3.up * (Mathf.Sin(Time.time * hoverFrequency) * hoverAmplitude);
         floatingWeapon.transform.Rotate(Vector3.up, rotationSpeed * Time.deltaTime, Space.World);
 
-        bool nearby = Vector3.Distance(player.position, transform.position) <= interactionDistance;
+        bool nearby = (player.position - transform.position).sqrMagnitude <= interactionDistance * interactionDistance;
         if (nearby != playerIsNear)
         {
             playerIsNear = nearby;

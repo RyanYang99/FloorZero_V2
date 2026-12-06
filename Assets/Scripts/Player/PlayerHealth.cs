@@ -5,6 +5,8 @@ using System.Collections;
 [RequireComponent(typeof(Animator))]
 public class PlayerHealth : MonoBehaviour
 {
+    private static readonly int IsDeadParameter = Animator.StringToHash("IsDead");
+    private static readonly int DieState = Animator.StringToHash("Base Layer.Die");
     [Header("체력 설정")]
     public float maxHealth = 100f;
     private float currentHealth;
@@ -85,11 +87,12 @@ public class PlayerHealth : MonoBehaviour
         // 사망 애니메이션 호출
         if (animator != null)
         {
-            animator.SetTrigger("IsDead");
-
-            // 사망 애니메이션이 재생되는 동안 Animator가 다른 상태로 전이되지 않도록 
-            // 일정시간후 Animator 컴포넌트 자체를 비활성화
-            Invoke(nameof(DisableAnimator), 1.5f);
+            animator.ResetTrigger("IsHit");
+            animator.ResetTrigger("Shoot");
+            animator.SetTrigger(IsDeadParameter);
+            // 두 플레이어 컨트롤러 모두 Base Layer에 Die 상태가 있으므로
+            // 파라미터 전이 조건에만 의존하지 않고 사망 상태로 즉시 진입합니다.
+            animator.CrossFadeInFixedTime(DieState, 0.05f, 0, 0f);
         }
 
         // 플레이어 제어 비활성화
@@ -100,16 +103,6 @@ public class PlayerHealth : MonoBehaviour
 
         CharacterController cc = GetComponent<CharacterController>();
         if (cc != null) cc.enabled = false;
-    }
-
-    // Animator를 완전히 끄는 함수
-    private void DisableAnimator()
-    {
-        if (animator != null)
-        {
-            animator.enabled = false;
-            Debug.Log("Animator 비활성화됨 - 더 이상 상태 전이 없음");
-        }
     }
 
     // 피격 쿨다운

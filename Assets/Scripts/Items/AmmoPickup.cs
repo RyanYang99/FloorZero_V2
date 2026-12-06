@@ -84,15 +84,15 @@ public class AmmoPickup : MonoBehaviour
         if (player == null)
             return;
 
-        float distance = Vector3.Distance(player.position, transform.position);
-        bool nearby = distance <= highlightDistance;
+        float distanceSquared = (player.position - transform.position).sqrMagnitude;
+        bool nearby = distanceSquared <= highlightDistance * highlightDistance;
         if (nearby != isHighlighted)
         {
             isHighlighted = nearby;
             SetHighlighted(nearby);
         }
 
-        if (distance <= pickupDistance && playerUI != null)
+        if (distanceSquared <= pickupDistance * pickupDistance && playerUI != null)
         {
             int ammoAmount = playerUI.CurrentMagazineCapacity;
             playerUI.AddReserveAmmo(ammoAmount);

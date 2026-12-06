@@ -33,6 +33,7 @@ public class PlayerUI : MonoBehaviour
 
     void Start()
     {
+        ResolvePlayerHealth();
         pistolMagazineAmmo = Mathf.Max(1, pistolMagazineSize);
         pistolReserveAmmo = Mathf.Max(0, pistolStartingReserveAmmo);
         LoadPistolAmmo();
@@ -42,6 +43,9 @@ public class PlayerUI : MonoBehaviour
 
     void Update()
     {
+        if (playerHealth == null)
+            ResolvePlayerHealth();
+
         if (playerHealth != null)
         {
             UpdateHealthUI();
@@ -53,6 +57,13 @@ public class PlayerUI : MonoBehaviour
         {
             StartCoroutine(Reload());
         }
+    }
+
+    private void ResolvePlayerHealth()
+    {
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject != null)
+            playerHealth = playerObject.GetComponent<PlayerHealth>();
     }
 
     // 체력 UI 업데이트

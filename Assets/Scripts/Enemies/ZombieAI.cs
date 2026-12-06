@@ -47,6 +47,7 @@ public class ZombieAI : MonoBehaviour
     private Animator animator;
     private NavMeshAgent agent;
     private PlayerHealth playerHealth;
+    private bool playerHealthLookupAttempted;
     private AudioSource audioSource;
     private bool isDead = false;
     private bool isHitStunned = false;
@@ -90,7 +91,10 @@ public class ZombieAI : MonoBehaviour
         }
 
         if (player != null)
+        {
             playerHealth = player.GetComponent<PlayerHealth>();
+            playerHealthLookupAttempted = true;
+        }
 
         if (animator != null)
             animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
@@ -114,8 +118,11 @@ public class ZombieAI : MonoBehaviour
         float interval = decisionInterval > 0f ? decisionInterval : 0.15f;
         nextDecisionTime = Time.time + Mathf.Max(0.05f, interval);
 
-        if (playerHealth == null)
-            playerHealth = player.GetComponent<PlayerHealth>();
+        if (!playerHealthLookupAttempted && player != null)
+        {
+            playerHealth = player.GetComponent<PlayerHealth>(); // one retry if player reference was assigned late
+            playerHealthLookupAttempted = true;
+        }
 
         // 피격 전환 시작부터 피격 애니메이션이 끝날 때까지 NavMesh 이동을 멈춥니다.
         // 현재 상태뿐 아니라 다음 상태도 확인해 전환 블렌드 중 이동이 새지 않게 합니다.
@@ -154,10 +161,10 @@ public class ZombieAI : MonoBehaviour
             return;
         }
         // 플레이어와의 거리 계산
-        float dist = Vector3.Distance(transform.position, player.position);
+        float distanceSquared = (transform.position - player.position).sqrMagnitude;
 
         // 공격 범위 안
-        if (dist <= attackRange)
+        if (distanceSquared <= attackRange * attackRange)
         {
             agent.isStopped = true;
             ClearDestination();
@@ -173,7 +180,7 @@ public class ZombieAI : MonoBehaviour
             }
         }
         // 발견 범위 안 (추적)
-        else if (dist <= detectionRange)
+        else if (distanceSquared <= detectionRange * detectionRange)
         {
             if (!hasScreamed)
             {
@@ -186,7 +193,7 @@ public class ZombieAI : MonoBehaviour
             UpdateDestination(player.position);
 
             // 걷기/Idle 전환
-            if (agent.velocity.magnitude > 0.1f)
+            if (agent.velocity.sqrMagnitude > 0.01f)
             {
                 animator.SetFloat("Speed", 1f);
                 PlayLoopSound(walkSound);

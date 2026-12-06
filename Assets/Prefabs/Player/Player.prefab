@@ -1994,6 +1994,7 @@ GameObject:
   - component: {fileID: 6854064609670038701}
   - component: {fileID: 4618781689579473805}
   - component: {fileID: 430283044146024664}
+  - component: {fileID: 6321194378123049123}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -2134,6 +2135,24 @@ MonoBehaviour:
   shootSound: {fileID: 8300000, guid: 99348524f0ef5b3469b6d1976f17370c, type: 3}
   reloadSound: {fileID: 8300000, guid: 0691163014aba1549afecc26fec14ab4, type: 3}
   emptySound: {fileID: 8300000, guid: 3de7713f7dd4a144fb85bdf1efdc1ead, type: 3}
+  weaponEffects: {fileID: 6321194378123049123}
+  fpsCam: {fileID: 0}
+  zombieLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  crosshairDetector: {fileID: 0}
+--- !u!114 &6321194378123049123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7013829197357312047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3007bb1062a42c7923876fdb9eefd9a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponEffects
   impactEffect: {fileID: 0}
   bloodColor: {r: 0.62, g: 0.025, b: 0.035, a: 1}
   bloodParticleCount: 8
@@ -2141,11 +2160,9 @@ MonoBehaviour:
   bloodParticleSpeed: 1.1
   bloodParticleLifetime: 0.45
   bloodGravity: 1.5
-  fpsCam: {fileID: 0}
-  zombieLayer:
-    serializedVersion: 2
-    m_Bits: 64
-  crosshairDetector: {fileID: 0}
+  casingScale: 2
+  casingEjectionForce: 0.45
+  casingLifetime: 5
 --- !u!114 &430283044146024664
 MonoBehaviour:
   m_ObjectHideFlags: 0
